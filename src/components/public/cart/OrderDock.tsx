@@ -202,7 +202,7 @@ export function OrderDock() {
                 {confirmClear && items.length > 0 ? (
                   <div className="relative mt-3 rounded-xl border border-ketchup/40 bg-ink/90 p-3">
                     <p className="text-xs text-cream/85">
-                      Apagar todos os itens do carrinho?
+                      Limpar todo o pedido?
                     </p>
                     <div className="mt-2 flex gap-2">
                       <button
@@ -210,7 +210,7 @@ export function OrderDock() {
                         onClick={confirmClearCart}
                         className="rounded-full bg-ketchup px-3 py-1.5 text-[10px] font-bold uppercase text-white"
                       >
-                        Sim, limpar
+                        Sim, limpar pedido
                       </button>
                       <button
                         type="button"
