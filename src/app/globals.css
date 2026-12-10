@@ -13,11 +13,6 @@
   --line: rgba(255, 212, 0, 0.18);
   /* Conversão final / envio real do pedido (WhatsApp). Vermelho = montar/adicionar. */
   --wa-send: #25d366;
-  /* Azuis de apoio — só secundário/informativo (nunca CTA) */
-  --azul-nevoa: #a8c5d6;
-  --azul-poeira: #7fa8c9;
-  --azul-ceu-suave: #9dc5e8;
-  --azul-slate: #8ba6bc;
 }
 
 @theme inline {
@@ -30,10 +25,6 @@
   --color-ketchup-deep: var(--ketchup-deep);
   --color-cream: var(--cream);
   --color-muted: var(--muted);
-  --color-azul-nevoa: var(--azul-nevoa);
-  --color-azul-poeira: var(--azul-poeira);
-  --color-azul-ceu-suave: var(--azul-ceu-suave);
-  --color-azul-slate: var(--azul-slate);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
 }
@@ -185,25 +176,6 @@ body {
 .btn-ghost:focus-visible {
   outline: 2px solid var(--cream);
   outline-offset: 3px;
-}
-
-/* Badge informativo (não-ação): Novo / Vegetariano / etc. — texto escuro no céu suave */
-.badge-info {
-  display: inline-block;
-  border-radius: 999px;
-  background: var(--azul-ceu-suave);
-  color: var(--ink);
-  padding: 0.2rem 0.65rem;
-  font-size: 0.625rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Superfície slate preparada (não usar em hero/cardápio; texto deve ser escuro) */
-.surface-slate {
-  background: var(--azul-slate);
-  color: var(--ink);
 }
 
 /* Admin forms */

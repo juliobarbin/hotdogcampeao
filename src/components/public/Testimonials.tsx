@@ -58,18 +58,15 @@ export function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.06 }}
-              className="rounded-2xl border border-azul-poeira/40 bg-azul-nevoa p-6"
+              className="rounded-2xl border border-gold/20 bg-ink p-6"
             >
               <Stars />
-              <p className="mt-4 text-base leading-relaxed text-ink/85">
+              <p className="mt-4 text-base leading-relaxed text-cream/85">
                 “{review.text}”
               </p>
-              <footer className="mt-4 text-sm font-bold text-ink">
+              <footer className="mt-4 text-sm font-bold text-gold">
                 {review.name}
-                <span className="font-medium text-azul-poeira">
-                  {" "}
-                  · {review.place}
-                </span>
+                <span className="font-medium text-muted"> · {review.place}</span>
               </footer>
             </motion.blockquote>
           ))}
