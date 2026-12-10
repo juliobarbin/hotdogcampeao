@@ -57,7 +57,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             rel="noopener noreferrer"
             className="btn-primary !px-4 !py-2.5 !text-xs"
           >
-            Pedir
+            Pedir no Zap
           </a>
         </div>
       </div>

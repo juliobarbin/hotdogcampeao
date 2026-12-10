@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/public/Logo";
+import { InstagramLink } from "@/components/public/InstagramLink";
 import { buildWhatsAppLink, genericOrderMessage } from "@/lib/whatsapp";
 
 export function Hero() {
@@ -37,8 +38,8 @@ export function Hero() {
             <span className="block text-gold">manda na cidade</span>
           </h1>
           <p className="mt-5 max-w-md text-base font-medium text-cream/80 md:text-lg">
-            Hot dog prensado artesanal em Campina Grande. Cardápio no ponto —
-            pedido direto no WhatsApp.
+            Hot dog prensado artesanal em Campina Grande. Escolhe no cardápio —
+            o WhatsApp já abre com o pedido organizado.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
@@ -47,11 +48,12 @@ export function Hero() {
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              Peça pelo WhatsApp
+              Pedir no WhatsApp
             </a>
             <a href="#cardapio" className="btn-ghost">
               Ver cardápio
             </a>
+            <InstagramLink className="ml-1 text-sm" />
           </div>
         </motion.div>
       </div>
