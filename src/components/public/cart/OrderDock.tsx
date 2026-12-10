@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/components/public/cart/CartProvider";
+import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/format";
 import { buildWhatsAppLink, cartOrderMessage } from "@/lib/whatsapp";
 import { siteConfig } from "@/lib/site";
@@ -26,6 +28,8 @@ export function OrderDock() {
     subtotal,
     lastAddedId,
   } = useCart();
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const deliveryOk =
     checkout.fulfillment === "pickup" ||
@@ -40,9 +44,46 @@ export function OrderDock() {
     ? buildWhatsAppLink(cartOrderMessage(items, checkout))
     : "#";
 
-  function onSendClick(e: React.MouseEvent) {
+  async function onSendClick(e: React.MouseEvent) {
     if (!canSend) {
       e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    setSending(true);
+    setSendError(null);
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("create_storefront_order", {
+        p_customer_name: checkout.customerName.trim(),
+        p_phone: checkout.phone.trim(),
+        p_fulfillment: checkout.fulfillment,
+        p_address: checkout.address.trim(),
+        p_reference: checkout.reference.trim(),
+        p_payment: checkout.payment,
+        p_notes: checkout.notes.trim(),
+        p_items: items.map((i) => ({
+          product_id: i.id,
+          name: i.name,
+          unit_price: i.price,
+          qty: i.qty,
+        })),
+      });
+
+      if (error) {
+        setSendError(error.message);
+        setSending(false);
+        return;
+      }
+
+      window.open(waHref, "_blank", "noopener,noreferrer");
+      clear();
+      setOpen(false);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : "Falha ao registrar pedido.");
+    } finally {
+      setSending(false);
     }
   }
 
@@ -355,23 +396,25 @@ export function OrderDock() {
                     para enviar.
                   </p>
                 ) : null}
+                {sendError ? (
+                  <p className="mb-2 text-[11px] text-ketchup">{sendError}</p>
+                ) : null}
 
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
                   onClick={onSendClick}
+                  disabled={!canSend || sending}
                   className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-black uppercase tracking-wide transition ${
-                    canSend
+                    canSend && !sending
                       ? "bg-[#25D366] text-white shadow-[0_12px_28px_rgba(37,211,102,0.45)] hover:brightness-110"
-                      : "pointer-events-none bg-white/10 text-muted"
+                      : "bg-white/10 text-muted"
                   }`}
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
                     <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.44-8.44Z" />
                   </svg>
-                  Pedir no Zap
-                </a>
+                  {sending ? "Registrando…" : "Pedir no Zap"}
+                </button>
               </div>
             </motion.aside>
           </motion.div>

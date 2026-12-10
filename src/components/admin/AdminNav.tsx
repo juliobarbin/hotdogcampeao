@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const links = [
   { href: "/admin", label: "Dashboard", exact: true },
+  { href: "/admin/sales", label: "Vendas" },
   { href: "/admin/products", label: "Produtos" },
   { href: "/admin/categories", label: "Categorias" },
 ];
