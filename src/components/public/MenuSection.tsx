@@ -77,7 +77,7 @@ export function MenuSection({ menu, complements }: MenuSectionProps) {
   return (
     <section
       id="cardapio"
-      className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 md:px-6 md:py-24"
+      className="mx-auto max-w-6xl scroll-mt-32 px-4 py-16 md:px-6 md:py-24"
       aria-labelledby="cardapio-title"
     >
       <SectionTitle id="cardapio-title" eyebrow="Cardápio digital">

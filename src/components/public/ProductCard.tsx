@@ -91,7 +91,7 @@ export function ProductCard({
 
         <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
           <div>
-            <h3 className="font-display text-xl text-gold md:text-2xl">
+            <h3 className="font-display text-2xl font-bold leading-tight text-gold md:text-3xl">
               {product.name}
             </h3>
             {isSignature ? (
@@ -100,7 +100,7 @@ export function ProductCard({
               </span>
             ) : null}
             {product.description ? (
-              <p className="mt-2 text-sm leading-relaxed text-cream/70">
+              <p className="mt-2 text-sm font-normal leading-relaxed text-muted">
                 {product.description}
               </p>
             ) : null}

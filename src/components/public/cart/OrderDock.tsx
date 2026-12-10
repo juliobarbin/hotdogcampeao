@@ -466,7 +466,7 @@ export function OrderDock() {
                   disabled={!canSend || sending}
                   className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-black uppercase tracking-wide transition ${
                     canSend && !sending
-                      ? "bg-[#25D366] text-white shadow-[0_12px_28px_rgba(37,211,102,0.45)] hover:brightness-110"
+                      ? "btn-wa-send !shadow-[0_12px_28px_rgba(37,211,102,0.45)]"
                       : "bg-white/10 text-muted"
                   }`}
                 >

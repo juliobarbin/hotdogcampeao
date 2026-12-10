@@ -11,6 +11,8 @@
   --cream: #f7f3ea;
   --muted: #a3a3a3;
   --line: rgba(255, 212, 0, 0.18);
+  /* Conversão final / envio real do pedido (WhatsApp). Vermelho = montar/adicionar. */
+  --wa-send: #25d366;
 }
 
 @theme inline {
@@ -121,6 +123,32 @@ body {
 }
 
 .btn-primary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Verde oficial: só CTAs que disparam envio no WhatsApp */
+.btn-wa-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--wa-send);
+  color: white;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.875rem 1.25rem;
+  border-radius: 999px;
+  transition: filter 0.15s ease, transform 0.15s ease;
+  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.35);
+}
+
+.btn-wa-send:hover {
+  filter: brightness(1.1);
+}
+
+.btn-wa-send:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }

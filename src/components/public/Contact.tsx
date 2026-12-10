@@ -33,7 +33,7 @@ export function Contact() {
               href={orderHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-black uppercase tracking-wide text-white shadow-[0_12px_28px_rgba(37,211,102,0.35)] transition hover:brightness-110 sm:w-auto"
+              className="btn-wa-send mt-3 w-full text-sm sm:w-auto"
             >
               Enviar pedido no WhatsApp
             </a>
