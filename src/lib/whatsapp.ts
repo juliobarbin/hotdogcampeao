@@ -56,7 +56,14 @@ const paymentLabel: Record<CheckoutInfo["payment"], string> = {
 export function cartOrderMessage(items: CartItem[], checkout: CheckoutInfo) {
   const lines = items.map((item) => {
     const lineTotal = formatPrice(item.price * item.qty);
-    return `• ${item.qty}x ${item.name} — ${formatPrice(item.price)} = *${lineTotal}*`;
+    const comps = (item.complements ?? []).filter((c) => c.qty > 0);
+    const compsLine =
+      comps.length > 0
+        ? `\n   Complementos: ${comps
+            .map((c) => (c.qty > 1 ? `${c.name} x${c.qty}` : c.name))
+            .join(", ")}`
+        : "";
+    return `• ${item.qty}x ${item.name} — ${formatPrice(item.price)} = *${lineTotal}*${compsLine}`;
   });
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);

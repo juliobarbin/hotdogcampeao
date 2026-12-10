@@ -14,6 +14,19 @@ export type Product = {
   image_url: string | null;
   active: boolean;
   order: number;
+  allows_complements: boolean;
+  max_complements: number;
+  created_at: string | null;
+  updated_at: string | null;
+};
+
+export type Complement = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  active: boolean;
+  order: number;
   created_at: string | null;
   updated_at: string | null;
 };

@@ -55,6 +55,7 @@ export function SalesBoard({
   const [tone, setTone] = useState<"success" | "error" | "info">("info");
   const [localProducts, setLocalProducts] = useState(products);
   const [closeModalOpen, setCloseModalOpen] = useState(false);
+  const [reopenModalOpen, setReopenModalOpen] = useState(false);
   const closed = Boolean(closing);
   const stats = useMemo(() => summarizeOrders(orders), [orders]);
   const dateLabel = formatBusinessDate(businessDate);
@@ -340,15 +341,7 @@ export function SalesBoard({
               type="button"
               disabled={pending}
               className="rounded-full border border-gold/50 bg-ink px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-gold hover:bg-gold hover:text-ink"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    `Reabrir o dia ${dateLabel} para ajustes?\nVocê poderá confirmar/cancelar vendas e fechar o caixa de novo.`,
-                  )
-                ) {
-                  run(() => reopenBusinessDay(businessDate));
-                }
-              }}
+              onClick={() => setReopenModalOpen(true)}
             >
               Reabrir dia (ajuste)
             </button>
@@ -464,6 +457,102 @@ export function SalesBoard({
                   disabled={pending}
                   className="rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-wide text-cream/80 hover:border-gold hover:text-gold sm:flex-1"
                   onClick={() => setCloseModalOpen(false)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {reopenModalOpen && closing ? (
+          <motion.div
+            className="fixed inset-0 z-[80] flex items-end justify-center p-4 sm:items-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button
+              type="button"
+              aria-label="Cancelar reabertura"
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              onClick={() => setReopenModalOpen(false)}
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="reopen-day-title"
+              initial={{ y: 40, opacity: 0, scale: 0.96 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 24, opacity: 0, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-gold/40 bg-ink shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+            >
+              <div className="relative overflow-hidden border-b border-white/10 px-6 pb-5 pt-6">
+                <div className="absolute inset-0 bg-gradient-to-br from-ketchup/30 via-gold/20 to-ink" />
+                <div className="relative">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-gold">
+                    Ajuste de caixa
+                  </p>
+                  <h2
+                    id="reopen-day-title"
+                    className="mt-2 font-display text-4xl leading-none text-cream"
+                  >
+                    Reabrir o dia?
+                  </h2>
+                  <p className="mt-3 text-sm text-cream/75">
+                    Data{" "}
+                    <strong className="font-display text-xl text-gold">
+                      {dateLabel}
+                    </strong>
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4 px-6 py-5">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-ink-soft px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                      Vendas no fechamento
+                    </p>
+                    <p className="mt-1 font-display text-3xl text-cream">
+                      {closing.order_count}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-gold/80">
+                      Total consolidado
+                    </p>
+                    <p className="mt-1 font-display text-2xl text-gold">
+                      {formatPrice(closing.total_amount)}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-xs leading-relaxed text-muted">
+                  O consolidado atual será descartado. Você poderá
+                  confirmar/cancelar vendas e fechar o caixa de novo.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 border-t border-white/10 bg-ink-soft px-6 py-4 sm:flex-row-reverse">
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="btn-primary flex-1 !text-sm"
+                  onClick={() => {
+                    setReopenModalOpen(false);
+                    run(() => reopenBusinessDay(businessDate));
+                  }}
+                >
+                  {pending ? "Reabrindo…" : "Sim, reabrir dia"}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-wide text-cream/80 hover:border-gold hover:text-gold sm:flex-1"
+                  onClick={() => setReopenModalOpen(false)}
                 >
                   Cancelar
                 </button>

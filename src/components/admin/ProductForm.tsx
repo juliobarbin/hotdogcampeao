@@ -25,7 +25,22 @@ export function ProductForm({ categories, product }: ProductFormProps) {
     setMessage(null);
     const formData = new FormData(e.currentTarget);
     formData.set("image_url", imageUrl || "");
-    formData.set("active", (e.currentTarget.elements.namedItem("active") as HTMLInputElement).checked ? "true" : "false");
+    formData.set(
+      "active",
+      (e.currentTarget.elements.namedItem("active") as HTMLInputElement).checked
+        ? "true"
+        : "false",
+    );
+    formData.set(
+      "allows_complements",
+      (
+        e.currentTarget.elements.namedItem(
+          "allows_complements",
+        ) as HTMLInputElement
+      ).checked
+        ? "true"
+        : "false",
+    );
 
     startTransition(async () => {
       const result = await upsertProduct(formData);
@@ -135,6 +150,35 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         />
         Visível no cardápio público
       </label>
+
+      <div className="space-y-3 rounded-2xl border border-white/10 bg-ink-soft p-4">
+        <label className="flex items-center gap-3 text-sm font-semibold text-cream">
+          <input
+            type="checkbox"
+            name="allows_complements"
+            defaultChecked={product?.allows_complements ?? false}
+            className="h-4 w-4 accent-gold"
+          />
+          Permite complementos no Adicionar
+        </label>
+        <div>
+          <label className="admin-label" htmlFor="max_complements">
+            Máximo de complementos por item
+          </label>
+          <input
+            id="max_complements"
+            name="max_complements"
+            type="number"
+            min={1}
+            max={20}
+            defaultValue={product?.max_complements ?? 2}
+            className="admin-input max-w-[8rem]"
+          />
+          <p className="mt-1 text-xs text-muted">
+            Padrão PedidoOn: 2. Gerencie a lista em Complementos.
+          </p>
+        </div>
+      </div>
 
       <ImageUpload value={imageUrl} onChange={setImageUrl} />
 

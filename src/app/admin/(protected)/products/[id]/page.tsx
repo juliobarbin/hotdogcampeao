@@ -28,6 +28,8 @@ export default async function EditProductPage({ params }: PageProps) {
   const normalized: Product = {
     ...(product as Product),
     price: Number(product.price),
+    allows_complements: Boolean(product.allows_complements),
+    max_complements: Number(product.max_complements ?? 2) || 2,
   };
 
   return (

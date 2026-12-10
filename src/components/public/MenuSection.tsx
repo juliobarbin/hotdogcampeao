@@ -1,14 +1,15 @@
 "use client";
 
-import type { CategoryWithProducts } from "@/lib/types";
+import type { CategoryWithProducts, Complement } from "@/lib/types";
 import { SectionTitle } from "@/components/public/SectionTitle";
 import { ProductCard } from "@/components/public/ProductCard";
 
 type MenuSectionProps = {
   menu: CategoryWithProducts[];
+  complements: Complement[];
 };
 
-export function MenuSection({ menu }: MenuSectionProps) {
+export function MenuSection({ menu, complements }: MenuSectionProps) {
   return (
     <section
       id="cardapio"
@@ -32,7 +33,12 @@ export function MenuSection({ menu }: MenuSectionProps) {
               </h3>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {category.products.map((product, index) => (
-                  <ProductCard key={product.id} product={product} index={index} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    complements={complements}
+                    index={index}
+                  />
                 ))}
               </div>
             </div>

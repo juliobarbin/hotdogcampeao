@@ -7,6 +7,7 @@ function revalidatePublic() {
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/products");
+  revalidatePath("/admin/complements");
   revalidatePath("/admin/categories");
 }
 
@@ -38,7 +39,13 @@ export async function upsertProduct(formData: FormData): Promise<ActionResult> {
   const category_id = String(formData.get("category_id") || "");
   const image_url = String(formData.get("image_url") || "").trim() || null;
   const active = formData.get("active") === "on" || formData.get("active") === "true";
+  const allows_complements =
+    formData.get("allows_complements") === "on" ||
+    formData.get("allows_complements") === "true";
   const order = Number(formData.get("order") || 0);
+  const maxRaw = Number(formData.get("max_complements") || 2);
+  const max_complements =
+    Number.isFinite(maxRaw) && maxRaw > 0 ? Math.floor(maxRaw) : 2;
 
   if (!name) return { ok: false, message: "Nome é obrigatório." };
   if (!category_id) return { ok: false, message: "Categoria é obrigatória." };
@@ -56,6 +63,8 @@ export async function upsertProduct(formData: FormData): Promise<ActionResult> {
     image_url,
     active,
     order: Number.isFinite(order) ? order : 0,
+    allows_complements,
+    max_complements,
   };
 
   if (id) {
@@ -166,4 +175,77 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   if (error) return { ok: false, message: error.message };
   revalidatePublic();
   return { ok: true, message: "Categoria excluída." };
+}
+
+export async function createComplement(formData: FormData): Promise<ActionResult> {
+  const { supabase, error: authError } = await requireUser();
+  if (authError) return { ok: false, message: authError };
+
+  const name = String(formData.get("name") || "").trim();
+  const priceRaw = String(formData.get("price") || "").replace(",", ".");
+  const order = Number(formData.get("order") || 0);
+  const active =
+    formData.get("active") === "on" || formData.get("active") === "true";
+
+  if (!name) return { ok: false, message: "Nome do complemento é obrigatório." };
+
+  const price = Number(priceRaw);
+  if (Number.isNaN(price) || price < 0) {
+    return { ok: false, message: "Preço inválido." };
+  }
+
+  const { error } = await supabase.from("complements").insert({
+    name,
+    price,
+    order: Number.isFinite(order) ? order : 0,
+    active,
+  });
+
+  if (error) return { ok: false, message: error.message };
+  revalidatePublic();
+  return { ok: true, message: "Complemento criado." };
+}
+
+export async function updateComplement(formData: FormData): Promise<ActionResult> {
+  const { supabase, error: authError } = await requireUser();
+  if (authError) return { ok: false, message: authError };
+
+  const id = String(formData.get("id") || "");
+  const name = String(formData.get("name") || "").trim();
+  const priceRaw = String(formData.get("price") || "").replace(",", ".");
+  const order = Number(formData.get("order") || 0);
+  const active =
+    formData.get("active") === "on" || formData.get("active") === "true";
+
+  if (!id) return { ok: false, message: "Complemento inválido." };
+  if (!name) return { ok: false, message: "Nome do complemento é obrigatório." };
+
+  const price = Number(priceRaw);
+  if (Number.isNaN(price) || price < 0) {
+    return { ok: false, message: "Preço inválido." };
+  }
+
+  const { error } = await supabase
+    .from("complements")
+    .update({
+      name,
+      price,
+      order: Number.isFinite(order) ? order : 0,
+      active,
+    })
+    .eq("id", id);
+
+  if (error) return { ok: false, message: error.message };
+  revalidatePublic();
+  return { ok: true, message: "Complemento atualizado." };
+}
+
+export async function deleteComplement(id: string): Promise<ActionResult> {
+  const { supabase, error: authError } = await requireUser();
+  if (authError) return { ok: false, message: authError };
+
+  const { error } = await supabase.from("complements").delete().eq("id", id);
+  if (error) return { ok: false, message: error.message };
+  revalidatePublic();
+  return { ok: true, message: "Complemento excluído." };
 }

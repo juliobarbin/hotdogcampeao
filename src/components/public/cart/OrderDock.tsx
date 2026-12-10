@@ -8,7 +8,11 @@ import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/format";
 import { buildWhatsAppLink, cartOrderMessage } from "@/lib/whatsapp";
 import { siteConfig } from "@/lib/site";
-import type { PaymentMethod } from "@/lib/cart-types";
+import {
+  formatComplementsLabel,
+  formatComplementsList,
+  type PaymentMethod,
+} from "@/lib/cart-types";
 
 /**
  * Painel lateral esquerdo do pedido:
@@ -74,8 +78,8 @@ export function OrderDock() {
         p_payment: checkout.payment,
         p_notes: checkout.notes.trim(),
         p_items: items.map((i) => ({
-          product_id: i.id,
-          name: i.name,
+          product_id: i.product_id || i.id.split("__")[0],
+          name: `${i.name}${formatComplementsLabel(i.complements ?? [])}`,
           unit_price: i.price,
           qty: i.qty,
         })),
@@ -264,6 +268,11 @@ export function OrderDock() {
                                 Tirar
                               </button>
                             </div>
+                            {formatComplementsList(item.complements ?? []) ? (
+                              <p className="mt-0.5 text-[11px] leading-snug text-cream/65">
+                                + {formatComplementsList(item.complements ?? [])}
+                              </p>
+                            ) : null}
                             <p className="text-[11px] text-muted">
                               {formatPrice(item.price)} / un.
                             </p>

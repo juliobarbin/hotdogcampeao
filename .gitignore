@@ -48,3 +48,5 @@ Cardapio Online (1).pdf
 supabase/.temp/
 .env*
 .secrets/
+
+.proposta-shots/

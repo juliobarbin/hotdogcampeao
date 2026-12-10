@@ -1,14 +1,20 @@
 import { NextResponse } from "next/server";
-import { getPublicMenu } from "@/lib/menu";
+import { getPublicComplements, getPublicMenu } from "@/lib/menu";
 
-/** Cardápio fresco para o LiveMenu (sem cache). */
+/** Cardápio + complementos frescos para o LiveMenu (sem cache). */
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const menu = await getPublicMenu();
-  return NextResponse.json(menu, {
-    headers: {
-      "Cache-Control": "no-store, max-age=0",
+  const [menu, complements] = await Promise.all([
+    getPublicMenu(),
+    getPublicComplements(),
+  ]);
+  return NextResponse.json(
+    { menu, complements },
+    {
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+      },
     },
-  });
+  );
 }

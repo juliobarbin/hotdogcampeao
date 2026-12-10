@@ -28,7 +28,7 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "hdc-cart-v1";
+const STORAGE_KEY = "hdc-cart-v2";
 /** Pedido abandonado some sozinho depois deste tempo (evita “lixo” no Ctrl+F5). */
 const CART_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas
 

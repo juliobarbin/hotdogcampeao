@@ -12,7 +12,7 @@ export default async function AdminProductsPage() {
   const { data: products, error } = await supabase
     .from("products")
     .select(
-      "id, category_id, name, description, price, image_url, active, order, created_at, updated_at",
+      "id, category_id, name, description, price, image_url, active, order, allows_complements, max_complements, created_at, updated_at",
     )
     .order("order", { ascending: true });
 
@@ -73,6 +73,9 @@ export default async function AdminProductsPage() {
                 <p className="mt-1 text-sm text-muted">
                   {categoryName.get(p.category_id || "") || "Sem categoria"} ·{" "}
                   {formatPrice(Number(p.price))} · ordem {p.order}
+                  {p.allows_complements
+                    ? ` · complementos (máx. ${p.max_complements ?? 2})`
+                    : ""}
                 </p>
               </div>
               <div className="flex flex-col items-stretch gap-2 sm:items-end">

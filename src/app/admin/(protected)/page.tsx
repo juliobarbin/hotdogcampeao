@@ -13,6 +13,7 @@ export default async function AdminDashboardPage() {
     { count: productCount },
     { count: activeCount },
     { count: categoryCount },
+    { count: complementCount },
     { data: recent },
     { data: todayOrders },
     { count: pendingCount },
@@ -23,6 +24,7 @@ export default async function AdminDashboardPage() {
       .select("*", { count: "exact", head: true })
       .eq("active", true),
     supabase.from("categories").select("*", { count: "exact", head: true }),
+    supabase.from("complements").select("*", { count: "exact", head: true }),
     supabase
       .from("products")
       .select("id, name, price, active, updated_at")
@@ -57,6 +59,11 @@ export default async function AdminDashboardPage() {
       href: "/admin/sales",
     },
     { label: "Produtos abertos", value: activeCount ?? 0, href: "/admin/products" },
+    {
+      label: "Complementos",
+      value: complementCount ?? 0,
+      href: "/admin/complements",
+    },
     { label: "Categorias", value: categoryCount ?? 0, href: "/admin/categories" },
   ];
 
@@ -79,7 +86,7 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {cards.map((c) => (
           <Link
             key={c.label}
