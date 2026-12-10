@@ -39,15 +39,19 @@ export function Contact() {
             </a>
             <ul className="mt-4 space-y-1.5 text-sm text-cream/85">
               <li>
-                <span className="text-muted">{siteConfig.whatsapp.primaryLabel}:</span>{" "}
+                <span className="text-azul-poeira">
+                  {siteConfig.whatsapp.primaryLabel}:
+                </span>{" "}
                 {formatPhoneDisplay(siteConfig.whatsapp.primary)}
               </li>
               <li>
-                <span className="text-muted">{siteConfig.whatsapp.secondaryLabel}:</span>{" "}
+                <span className="text-azul-poeira">
+                  {siteConfig.whatsapp.secondaryLabel}:
+                </span>{" "}
                 {formatPhoneDisplay(siteConfig.whatsapp.secondary)}
               </li>
             </ul>
-            <p className="mt-2 text-xs text-muted">
+            <p className="mt-2 text-xs text-azul-poeira">
               Pedidos pelo site vão para o WhatsApp principal (
               {siteConfig.whatsapp.primaryLabel}).
             </p>
@@ -66,7 +70,7 @@ export function Contact() {
               </svg>
               {siteConfig.instagram.handle}
             </a>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-sm text-azul-poeira">
               Stories, bastidores e novidades do cardápio.
             </p>
           </div>
@@ -112,7 +116,11 @@ export function Contact() {
               rel="noopener noreferrer"
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/15 bg-ink px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-cream transition hover:border-gold hover:text-gold sm:flex-none"
             >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 fill-current text-azul-poeira"
+                aria-hidden="true"
+              >
                 <path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" />
               </svg>
               Google Maps
@@ -123,7 +131,11 @@ export function Contact() {
               rel="noopener noreferrer"
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/15 bg-ink px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-cream transition hover:border-gold hover:text-gold sm:flex-none"
             >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 fill-current text-azul-poeira"
+                aria-hidden="true"
+              >
                 <path d="M20.5 11.2c0-4.6-3.9-8.3-8.7-8.3S3.1 6.6 3.1 11.2c0 3.4 2.1 6.3 5.1 7.6l-.7 2.4c-.1.3.2.6.5.5l2.9-1.1c.5.1 1 .1 1.5.1.3 0 .7 0 1-.1l2.9 1.1c.3.1.6-.2.5-.5l-.7-2.4c3-1.3 5.1-4.2 5.1-7.6zm-12.1.3a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm7.2 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z" />
               </svg>
               Waze
