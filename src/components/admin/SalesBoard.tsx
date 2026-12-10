@@ -16,6 +16,7 @@ import {
   toggleProductOpen,
 } from "@/app/admin/sales-actions";
 import { Alert } from "@/components/admin/Alert";
+import { HoverTip } from "@/components/admin/HoverTip";
 
 type SalesBoardProps = {
   businessDate: string;
@@ -496,17 +497,91 @@ export function SalesBoard({
                         : "—"}
                     </td>
                     <td className="px-3 py-3">
-                      <p className="font-semibold text-cream">{o.customer_name}</p>
-                      <p className="text-xs text-muted">
-                        {o.phone} ·{" "}
-                        {o.fulfillment === "delivery" ? "Entrega" : "Retirada"}
-                        {o.source === "admin" ? " · Balcão" : " · Site"}
-                      </p>
+                      <HoverTip
+                        tip={
+                          <div className="space-y-1.5 text-xs">
+                            <p className="font-display text-base text-gold">
+                              {o.customer_name}
+                            </p>
+                            <p className="text-cream/85">
+                              <span className="text-muted">Tel:</span> {o.phone}
+                            </p>
+                            <p className="text-cream/85">
+                              <span className="text-muted">Modo:</span>{" "}
+                              {o.fulfillment === "delivery"
+                                ? "Entrega"
+                                : "Retirada"}
+                              {o.source === "admin" ? " · Balcão" : " · Site"}
+                            </p>
+                            {o.fulfillment === "delivery" && o.address ? (
+                              <p className="text-cream/85">
+                                <span className="text-muted">Endereço:</span>{" "}
+                                {o.address}
+                              </p>
+                            ) : null}
+                            {o.reference_point ? (
+                              <p className="text-cream/85">
+                                <span className="text-muted">Ref.:</span>{" "}
+                                {o.reference_point}
+                              </p>
+                            ) : null}
+                            {o.notes ? (
+                              <p className="text-cream/85">
+                                <span className="text-muted">Obs.:</span>{" "}
+                                {o.notes}
+                              </p>
+                            ) : null}
+                          </div>
+                        }
+                      >
+                        <span className="block">
+                          <span className="block font-semibold text-cream">
+                            {o.customer_name}
+                          </span>
+                          <span className="block text-xs text-muted">
+                            {o.phone} ·{" "}
+                            {o.fulfillment === "delivery"
+                              ? "Entrega"
+                              : "Retirada"}
+                            {o.source === "admin" ? " · Balcão" : " · Site"}
+                          </span>
+                        </span>
+                      </HoverTip>
                     </td>
-                    <td className="px-3 py-3 text-cream/80">
-                      {(o.order_items ?? [])
-                        .map((i) => `${i.qty}× ${i.product_name}`)
-                        .join(", ") || "—"}
+                    <td className="max-w-[14rem] px-3 py-3 text-cream/80">
+                      <HoverTip
+                        truncate
+                        tip={
+                          (o.order_items ?? []).length === 0 ? (
+                            <p className="text-xs text-muted">Sem itens</p>
+                          ) : (
+                            <ul className="space-y-2 text-xs">
+                              {(o.order_items ?? []).map((i) => (
+                                <li
+                                  key={i.id}
+                                  className="flex items-start justify-between gap-4 border-b border-white/10 pb-2 last:border-0 last:pb-0"
+                                >
+                                  <span>
+                                    <span className="font-semibold text-cream">
+                                      {i.qty}× {i.product_name}
+                                    </span>
+                                    <span className="mt-0.5 block text-muted">
+                                      {formatPrice(i.unit_price)} / un.
+                                    </span>
+                                  </span>
+                                  <span className="shrink-0 font-display text-sm text-gold">
+                                    {formatPrice(i.line_total)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          )
+                        }
+                      >
+                        {(o.order_items ?? [])
+                          .map((i) => `${i.qty}× ${i.product_name}`)
+                          .join(", ") || "—"}
+                      </HoverTip>
                     </td>
                     <td className="px-3 py-3 text-gold">
                       {paymentLabel[o.payment_method]}
