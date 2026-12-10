@@ -79,7 +79,7 @@ export function ProductCard({
             className="object-cover transition duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
-          <div className="absolute left-3 top-3 rounded-full bg-ketchup px-3 py-1 text-xs font-black uppercase tracking-wide text-white shadow">
+          <div className="absolute left-3 top-3 rounded-full border border-white/25 bg-ink/85 px-3 py-1 text-xs font-black uppercase tracking-wide text-cream shadow">
             {priceLabel}
           </div>
           {inCartQty > 0 ? (
@@ -105,8 +105,8 @@ export function ProductCard({
               </p>
             ) : null}
             {canComplement ? (
-              <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-gold/80">
-                Com complementos opcionais
+              <p className="mt-2 text-[11px] font-medium tracking-wide text-muted">
+                Toque para personalizar →
               </p>
             ) : null}
           </div>

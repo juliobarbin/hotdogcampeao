@@ -44,7 +44,7 @@ export function Hero() {
             O dog que
             <span className="block text-gold">manda na cidade</span>
           </h1>
-          <p className="mt-5 max-w-md text-base font-medium text-cream/80 md:text-lg">
+          <p className="mt-5 max-w-md text-base font-medium text-cream/90 md:text-lg">
             Hot dog prensado artesanal em Campina Grande. Escolhe no cardápio —
             o WhatsApp já abre com o pedido organizado.
           </p>
