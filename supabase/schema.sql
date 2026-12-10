@@ -59,9 +59,12 @@ drop policy if exists "public read categories" on public.categories;
 create policy "public read categories" on public.categories
   for select using (true);
 
+-- Leitura pública de todas as linhas: o cardápio filtra active no app.
+-- Precisa ver active true↔false no Realtime pra sumir/voltar sem F5.
 drop policy if exists "public read active products" on public.products;
-create policy "public read active products" on public.products
-  for select using (active = true);
+drop policy if exists "public read products" on public.products;
+create policy "public read products" on public.products
+  for select using (true);
 
 -- Admin autenticado: leitura total (inclui inativos) + escrita
 drop policy if exists "admin read all products" on public.products;

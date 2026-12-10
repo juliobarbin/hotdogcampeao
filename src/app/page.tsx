@@ -1,6 +1,6 @@
 import { Header } from "@/components/public/Header";
 import { Hero } from "@/components/public/Hero";
-import { MenuSection } from "@/components/public/MenuSection";
+import { LiveMenu } from "@/components/public/LiveMenu";
 import { Testimonials } from "@/components/public/Testimonials";
 import { OrderHow } from "@/components/public/OrderHow";
 import { About } from "@/components/public/About";
@@ -23,7 +23,7 @@ export default async function HomePage() {
         <Header />
         <main>
           <Hero />
-          <MenuSection menu={menu} />
+          <LiveMenu initialMenu={menu} />
           <Testimonials />
           <OrderHow />
           <About />

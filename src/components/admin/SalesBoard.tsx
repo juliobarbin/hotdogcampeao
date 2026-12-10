@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { DayClosing, Order, Product } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
@@ -46,8 +46,13 @@ export function SalesBoard({
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<"success" | "error" | "info">("info");
+  const [localProducts, setLocalProducts] = useState(products);
   const closed = Boolean(closing);
   const stats = useMemo(() => summarizeOrders(orders), [orders]);
+
+  useEffect(() => {
+    setLocalProducts(products);
+  }, [products]);
 
   function goDate(next: string) {
     router.push(`/admin/sales?date=${next}`);
@@ -59,6 +64,27 @@ export function SalesBoard({
       const result = await action();
       setTone(result.ok ? "success" : "error");
       setMessage(result.message);
+      router.refresh();
+    });
+  }
+
+  function toggleOpen(product: Product) {
+    const nextOpen = !product.active;
+    setLocalProducts((prev) =>
+      prev.map((p) => (p.id === product.id ? { ...p, active: nextOpen } : p)),
+    );
+    setMessage(null);
+    startTransition(async () => {
+      const result = await toggleProductOpen(product.id, nextOpen);
+      setTone(result.ok ? "success" : "error");
+      setMessage(result.message);
+      if (!result.ok) {
+        setLocalProducts((prev) =>
+          prev.map((p) =>
+            p.id === product.id ? { ...p, active: !nextOpen } : p,
+          ),
+        );
+      }
       router.refresh();
     });
   }
@@ -417,15 +443,15 @@ export function SalesBoard({
       <section>
         <h2 className="mb-2 font-display text-2xl text-gold">Cardápio aberto / fechado</h2>
         <p className="mb-4 text-sm text-muted">
-          Produto fechado some do site na hora. Use no dia a dia pra pausar item sem apagar.
+          Clique em Aberto/Fechado: o site atualiza na hora, sem recarregar a página.
+          Use no dia a dia pra pausar item sem apagar.
         </p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((p) => (
+          {localProducts.map((p) => (
             <button
               key={p.id}
               type="button"
-              disabled={pending}
-              onClick={() => run(() => toggleProductOpen(p.id, !p.active))}
+              onClick={() => toggleOpen(p)}
               className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition ${
                 p.active
                   ? "border-emerald-500/40 bg-emerald-500/10"

@@ -1,3 +1,5 @@
+"use client";
+
 import type { CategoryWithProducts } from "@/lib/types";
 import { SectionTitle } from "@/components/public/SectionTitle";
 import { ProductCard } from "@/components/public/ProductCard";
