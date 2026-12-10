@@ -1,4 +1,4 @@
--- Hot Dog Campe„o ó schema + RLS + Storage + seed
+-- Hot Dog Campe√£o ‚Äî schema + RLS + Storage + seed
 -- Rodar no SQL Editor do Supabase (projeto > SQL > New query)
 
 create extension if not exists "pgcrypto";
@@ -31,7 +31,7 @@ create index if not exists products_category_id_idx on public.products (category
 create index if not exists products_active_order_idx on public.products (active, "order");
 create index if not exists categories_order_idx on public.categories ("order");
 
--- MantÈm updated_at sincronizado em updates
+-- Mant√©m updated_at sincronizado em updates
 create or replace function public.set_products_updated_at()
 returns trigger
 language plpgsql
@@ -141,7 +141,7 @@ create policy "admin delete product images" on storage.objects
   using (bucket_id = 'product-images');
 
 -- ---------------------------------------------------------------------------
--- Seed (idempotente: sÛ popula se as tabelas estiverem vazias)
+-- Seed (idempotente: s√≥ popula se as tabelas estiverem vazias)
 -- ---------------------------------------------------------------------------
 
 do $$
@@ -152,12 +152,12 @@ declare
   cat_bebidas uuid;
 begin
   if exists (select 1 from public.categories limit 1) then
-    raise notice 'Seed ignorado: categories j· possui dados.';
+    raise notice 'Seed ignorado: categories j√° possui dados.';
     return;
   end if;
 
   insert into public.categories (id, name, "order")
-  values (gen_random_uuid(), 'Hot Dogs Campeıes', 1)
+  values (gen_random_uuid(), 'Hot Dogs Campe√µes', 1)
   returning id into cat_campeoes;
 
   insert into public.categories (id, name, "order")
@@ -165,17 +165,17 @@ begin
   returning id into cat_simples;
 
   insert into public.categories (id, name, "order")
-  values (gen_random_uuid(), 'PastÈis', 3)
+  values (gen_random_uuid(), 'Past√©is', 3)
   returning id into cat_pasteis;
 
   insert into public.categories (id, name, "order")
   values (gen_random_uuid(), 'Bebidas', 4)
   returning id into cat_bebidas;
 
-  -- Hot Dogs Campeıes
+  -- Hot Dogs Campe√µes
   insert into public.products (category_id, name, description, price, "order", active) values
-    (cat_campeoes, 'BI Campe„o', '2 p„es, 2 salsichas, frango, calabresa, cheddar, catupiry, 4 queijos, bacon, batata palha, vinagrete e maionese', 40.00, 1, true),
-    (cat_campeoes, 'Campe„o', 'Frango, calabresa, cheddar, bacon, catupiry, 4 queijos, salsicha, batata palha, vinagrete e maionese', 25.00, 2, true),
+    (cat_campeoes, 'BI Campe√£o', '2 p√£es, 2 salsichas, frango, calabresa, cheddar, catupiry, 4 queijos, bacon, batata palha, vinagrete e maionese', 40.00, 1, true),
+    (cat_campeoes, 'Campe√£o', 'Frango, calabresa, cheddar, bacon, catupiry, 4 queijos, salsicha, batata palha, vinagrete e maionese', 25.00, 2, true),
     (cat_campeoes, 'Calabresa e Catupiry', 'Calabresa, catupiry, salsicha, batata palha, vinagrete e maionese', 22.00, 3, true),
     (cat_campeoes, 'Carne de Sol e Cheddar', 'Carne de sol, cheddar, salsicha, batata palha, vinagrete e maionese', 22.50, 4, true),
     (cat_campeoes, 'Carne de Sol / 4 Queijos', 'Carne de sol, 4 queijos, salsicha, batata palha, vinagrete e maionese', 22.00, 5, true),
@@ -190,7 +190,7 @@ begin
     (cat_simples, 'Dog Charque', 'Charque, salsicha, batata palha, vinagrete, ketchup e maionese', 20.00, 4, true),
     (cat_simples, 'Dog Lombo', 'Lombo, salsicha, batata palha, vinagrete, ketchup e maionese', 20.00, 5, true);
 
-  -- PastÈis
+  -- Past√©is
   insert into public.products (category_id, name, description, price, "order", active) values
     (cat_pasteis, 'Carne', null, 8.00, 1, true),
     (cat_pasteis, 'Carne com Queijo', null, 10.00, 2, true),
@@ -203,11 +203,11 @@ begin
     (cat_pasteis, 'Queijo', null, 8.00, 9, true),
     (cat_pasteis, 'Queijo com Presunto', null, 10.00, 10, true);
 
-  -- Bebidas (500ml inativo atÈ confirmar preÁo com o cliente)
+  -- Bebidas (500ml inativo at√© confirmar pre√ßo com o cliente)
   insert into public.products (category_id, name, description, price, "order", active) values
     (cat_bebidas, 'Refrigerante Lata', null, 7.00, 1, true),
-    (cat_bebidas, 'Refrigerante 500ml', 'PreÁo a confirmar com o cliente', 0.00, 2, false),
+    (cat_bebidas, 'Refrigerante 500ml', 'Pre√ßo a confirmar com o cliente', 0.00, 2, false),
     (cat_bebidas, 'Refrigerante 1L', null, 10.00, 3, true),
     (cat_bebidas, 'Sucos diversos', null, 6.00, 4, true),
-    (cat_bebidas, '¡gua Mineral', null, 3.00, 5, true);
+    (cat_bebidas, '√Ågua Mineral', null, 3.00, 5, true);
 end $$;

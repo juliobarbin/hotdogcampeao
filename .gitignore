@@ -46,3 +46,5 @@ next-env.d.ts
 # material de referência (não versionar)
 Cardapio Online (1).pdf
 supabase/.temp/
+.env*
+.secrets/
