@@ -29,6 +29,14 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "hdc-cart-v1";
+/** Pedido abandonado some sozinho depois deste tempo (evita “lixo” no Ctrl+F5). */
+const CART_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas
+
+type StoredCart = {
+  items?: CartItem[];
+  checkout?: CheckoutInfo;
+  updatedAt?: number;
+};
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -41,24 +49,47 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as {
-          items?: CartItem[];
-          checkout?: CheckoutInfo;
-        };
-        if (parsed.items) setItems(parsed.items);
-        if (parsed.checkout) setCheckoutState({ ...emptyCheckout(), ...parsed.checkout });
+        const parsed = JSON.parse(raw) as StoredCart;
+        const updatedAt = parsed.updatedAt ?? 0;
+        const expired =
+          !updatedAt || Date.now() - updatedAt > CART_TTL_MS;
+
+        if (expired) {
+          localStorage.removeItem(STORAGE_KEY);
+        } else {
+          if (parsed.items) setItems(parsed.items);
+          if (parsed.checkout) {
+            setCheckoutState({ ...emptyCheckout(), ...parsed.checkout });
+          }
+        }
       }
     } catch {
-      // ignore corrupt storage
+      localStorage.removeItem(STORAGE_KEY);
     }
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
+    if (items.length === 0) {
+      // Mantém dados do cliente só se ainda houver itens; senão zera storage
+      const hasCheckoutData =
+        checkout.customerName ||
+        checkout.phone ||
+        checkout.address ||
+        checkout.notes;
+      if (!hasCheckoutData) {
+        localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+    }
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ items, checkout }),
+      JSON.stringify({
+        items,
+        checkout,
+        updatedAt: Date.now(),
+      } satisfies StoredCart),
     );
   }, [items, checkout, hydrated]);
 
@@ -90,6 +121,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => {
     setItems([]);
+    setCheckoutState(emptyCheckout());
+    localStorage.removeItem(STORAGE_KEY);
   }, []);
 
   const setCheckout = useCallback((patch: Partial<CheckoutInfo>) => {

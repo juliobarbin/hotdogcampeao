@@ -30,6 +30,16 @@ export function OrderDock() {
   } = useCart();
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  function requestClear() {
+    setConfirmClear(true);
+  }
+
+  function confirmClearCart() {
+    clear();
+    setConfirmClear(false);
+  }
 
   const deliveryOk =
     checkout.fulfillment === "pickup" ||
@@ -126,7 +136,10 @@ export function OrderDock() {
               type="button"
               aria-label="Fechar pedido"
               className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setConfirmClear(false);
+                setOpen(false);
+              }}
             />
 
             <motion.aside
@@ -159,14 +172,52 @@ export function OrderDock() {
                         : `${itemCount} item(ns) · total ao vivo`}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    className="rounded-full border border-white/20 px-3 py-1 text-[10px] font-bold uppercase text-cream/80 hover:border-gold hover:text-gold"
-                  >
-                    Fechar
-                  </button>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmClear(false);
+                        setOpen(false);
+                      }}
+                      className="rounded-full border border-white/20 px-3 py-1 text-[10px] font-bold uppercase text-cream/80 hover:border-gold hover:text-gold"
+                    >
+                      Fechar
+                    </button>
+                    {items.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={requestClear}
+                        className="text-[10px] font-bold uppercase tracking-wide text-cream/55 underline-offset-2 hover:text-ketchup hover:underline"
+                      >
+                        Limpar
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
+
+                {confirmClear && items.length > 0 ? (
+                  <div className="relative mt-3 rounded-xl border border-ketchup/40 bg-ink/90 p-3">
+                    <p className="text-xs text-cream/85">
+                      Apagar todos os itens do carrinho?
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={confirmClearCart}
+                        className="rounded-full bg-ketchup px-3 py-1.5 text-[10px] font-bold uppercase text-white"
+                      >
+                        Sim, limpar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClear(false)}
+                        className="rounded-full border border-white/20 px-3 py-1.5 text-[10px] font-bold uppercase text-cream/80"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
 
               {/* Lista de produtos */}
@@ -381,7 +432,7 @@ export function OrderDock() {
                   {items.length > 0 ? (
                     <button
                       type="button"
-                      onClick={clear}
+                      onClick={requestClear}
                       className="text-[10px] font-bold uppercase text-muted hover:text-ketchup"
                     >
                       Limpar tudo
