@@ -32,6 +32,7 @@ export function ProductCard({
 
   const canComplement =
     product.allows_complements && complements.length > 0;
+  const isSignature = product.name === "BI Campeão";
 
   function pushToCart(selected: CartComplement[]) {
     const unit = unitPriceWithComplements(Number(product.price), selected);
@@ -93,6 +94,11 @@ export function ProductCard({
             <h3 className="font-display text-xl text-gold md:text-2xl">
               {product.name}
             </h3>
+            {isSignature ? (
+              <span className="mt-2 inline-block rounded-full border border-gold/50 bg-gold/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-gold">
+                Carro-chefe
+              </span>
+            ) : null}
             {product.description ? (
               <p className="mt-2 text-sm leading-relaxed text-cream/70">
                 {product.description}
