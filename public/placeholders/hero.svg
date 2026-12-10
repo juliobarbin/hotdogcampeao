@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1400" viewBox="0 0 1200 1400" role="img" aria-label="Placeholder hero — substituir por foto real do hot dog">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a0505"/>
+      <stop offset="50%" stop-color="#0a0a0a"/>
+      <stop offset="100%" stop-color="#1a1400"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1400" fill="url(#bg)"/>
+  <ellipse cx="600" cy="720" rx="380" ry="120" fill="#000" opacity="0.45"/>
+  <!-- pão inferior -->
+  <ellipse cx="600" cy="780" rx="340" ry="90" fill="#C47A22"/>
+  <ellipse cx="600" cy="760" rx="320" ry="70" fill="#E8A045"/>
+  <!-- recheio -->
+  <rect x="280" y="620" width="640" height="120" rx="40" fill="#E10600"/>
+  <ellipse cx="420" cy="680" rx="70" ry="36" fill="#FFD400"/>
+  <ellipse cx="600" cy="670" rx="80" ry="40" fill="#FFBF00"/>
+  <ellipse cx="780" cy="685" rx="70" ry="34" fill="#FFD400"/>
+  <!-- salsicha -->
+  <rect x="300" y="640" width="600" height="56" rx="28" fill="#D94A1E"/>
+  <!-- pão superior -->
+  <ellipse cx="600" cy="600" rx="340" ry="95" fill="#E8A045"/>
+  <ellipse cx="600" cy="585" rx="300" ry="60" fill="#F0B85A"/>
+  <text x="600" y="980" text-anchor="middle" fill="#FFD400" font-family="Arial Black, Arial, sans-serif" font-size="42">HOT DOG CAMPEÃO</text>
+  <text x="600" y="1040" text-anchor="middle" fill="#A3A3A3" font-family="Arial, sans-serif" font-size="22">Placeholder — trocar pela foto real</text>
+</svg>

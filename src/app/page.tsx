@@ -1,0 +1,31 @@
+import { Header } from "@/components/public/Header";
+import { Hero } from "@/components/public/Hero";
+import { MenuSection } from "@/components/public/MenuSection";
+import { About } from "@/components/public/About";
+import { Contact } from "@/components/public/Contact";
+import { Footer } from "@/components/public/Footer";
+import { WhatsAppButton } from "@/components/public/WhatsAppButton";
+import { JsonLd } from "@/components/public/JsonLd";
+import { getPublicMenu } from "@/lib/menu";
+
+/** Sempre fresco: preço/produto mudam no admin sem rebuild. */
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const menu = await getPublicMenu();
+
+  return (
+    <div className="site-atmosphere relative">
+      <JsonLd menu={menu} />
+      <Header />
+      <main>
+        <Hero />
+        <MenuSection menu={menu} />
+        <About />
+        <Contact />
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </div>
+  );
+}

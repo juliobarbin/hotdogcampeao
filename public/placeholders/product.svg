@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Placeholder — substituir pela foto real do produto">
+  <rect width="800" height="600" fill="#141414"/>
+  <rect x="40" y="40" width="720" height="520" rx="24" fill="#1c1c1c" stroke="#FFD400" stroke-width="3" stroke-dasharray="10 8"/>
+  <circle cx="400" cy="260" r="78" fill="#E10600"/>
+  <path d="M340 255c20-28 50-42 80-28 18 8 28 24 34 40-22 8-48 10-78 4-14-3-26-8-36-16z" fill="#FFD400"/>
+  <path d="M355 248c8 2 14 10 12 18M390 242c8 2 14 10 12 18M425 248c8 2 14 10 12 18" stroke="#0A0A0A" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <text x="400" y="390" text-anchor="middle" fill="#FFD400" font-family="Arial Black, Arial, sans-serif" font-size="28" font-weight="700">FOTO DO PRODUTO</text>
+  <text x="400" y="430" text-anchor="middle" fill="#A3A3A3" font-family="Arial, sans-serif" font-size="16">Substituir no painel admin</text>
+</svg>
