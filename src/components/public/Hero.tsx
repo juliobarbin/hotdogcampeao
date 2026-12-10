@@ -14,11 +14,11 @@ export function Hero() {
       {/* Full-bleed visual plane */}
       <div className="absolute inset-0 -z-10">
         <Image
-          src="/placeholders/hero.svg"
+          src="https://ozfofdebgzvktcnombdc.supabase.co/storage/v1/object/public/product-images/menu/bi-campeao.jpg"
           alt=""
           fill
           priority
-          className="object-cover object-center opacity-55"
+          className="object-cover object-center opacity-60"
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/40" />
