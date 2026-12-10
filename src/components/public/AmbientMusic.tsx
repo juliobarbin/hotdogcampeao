@@ -78,7 +78,7 @@ export function AmbientMusic() {
   }
 
   return (
-    <div className="fixed bottom-5 left-4 z-40 md:bottom-8 md:left-6">
+    <div className="fixed bottom-5 right-4 z-40 md:bottom-8 md:right-6">
       <button
         type="button"
         onClick={toggle}

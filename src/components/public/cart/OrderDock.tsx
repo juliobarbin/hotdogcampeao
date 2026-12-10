@@ -8,6 +8,10 @@ import { buildWhatsAppLink, cartOrderMessage } from "@/lib/whatsapp";
 import { siteConfig } from "@/lib/site";
 import type { PaymentMethod } from "@/lib/cart-types";
 
+/**
+ * Painel lateral esquerdo do pedido:
+ * abre ao adicionar, +/- por item, somatória e Pedir no Zap.
+ */
 export function OrderDock() {
   const {
     items,
@@ -36,53 +40,43 @@ export function OrderDock() {
     ? buildWhatsAppLink(cartOrderMessage(items, checkout))
     : "#";
 
-  function sendOrder(e: React.MouseEvent) {
+  function onSendClick(e: React.MouseEvent) {
     if (!canSend) {
       e.preventDefault();
-      setOpen(true);
-      return;
     }
-    // Mantém o carrinho; o cliente pode voltar se precisar ajustar
   }
 
   return (
     <>
-      {/* Barra flutuante — sempre visível quando há itens */}
+      {/* Aba flutuante quando o painel está fechado mas há itens */}
       <AnimatePresence>
         {itemCount > 0 && !open ? (
           <motion.button
             type="button"
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
+            initial={{ x: -80, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: -80, opacity: 0 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-5 left-1/2 z-40 flex w-[min(92vw,420px)] -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-gold/40 bg-ink px-4 py-3 shadow-[0_16px_50px_rgba(225,6,0,0.35)] md:bottom-8"
+            className="fixed left-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-r-2xl border border-l-0 border-gold/50 bg-ink px-2.5 py-4 shadow-[8px_0_30px_rgba(225,6,0,0.35)]"
+            aria-label="Abrir pedido"
           >
-            <span className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ketchup font-display text-lg text-white">
-                {itemCount}
-              </span>
-              <span className="text-left">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-gold">
-                  Seu pedido
-                </span>
-                <span className="font-display text-xl text-cream">
-                  {formatPrice(subtotal)}
-                </span>
-              </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ketchup font-display text-sm text-white">
+              {itemCount}
             </span>
-            <span className="rounded-full bg-[#25D366] px-4 py-2 text-xs font-black uppercase tracking-wide text-white">
-              Revisar
+            <span
+              className="font-display text-sm text-gold"
+              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+            >
+              {formatPrice(subtotal)}
             </span>
           </motion.button>
         ) : null}
       </AnimatePresence>
 
-      {/* Sheet espetacular */}
       <AnimatePresence>
         {open ? (
           <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+            className="fixed inset-0 z-50 flex"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -90,234 +84,211 @@ export function OrderDock() {
             <button
               type="button"
               aria-label="Fechar pedido"
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
               onClick={() => setOpen(false)}
             />
 
-            <motion.div
+            <motion.aside
               role="dialog"
               aria-modal="true"
-              aria-labelledby="order-dock-title"
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-gold/30 bg-ink shadow-2xl sm:rounded-3xl"
+              aria-labelledby="order-panel-title"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 340, damping: 34 }}
+              className="relative z-10 flex h-full w-[min(100vw,400px)] flex-col border-r border-gold/35 bg-ink shadow-[20px_0_60px_rgba(0,0,0,0.55)]"
             >
-              <div className="border-b border-white/10 bg-gradient-to-r from-ketchup/40 via-ink to-gold/20 px-5 py-4">
-                <div className="flex items-start justify-between gap-3">
+              {/* Cabeçalho */}
+              <div className="relative overflow-hidden border-b border-white/10 px-4 py-4">
+                <div className="absolute inset-0 bg-gradient-to-br from-ketchup/35 via-ink to-gold/15" />
+                <div className="relative flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-                      Pedido ao vivo
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold">
+                      Seu pedido
                     </p>
                     <h2
-                      id="order-dock-title"
-                      className="font-display text-3xl text-cream"
+                      id="order-panel-title"
+                      className="font-display text-3xl leading-none text-cream"
                     >
-                      Monte o seu
+                      Carrinho
                     </h2>
+                    <p className="mt-1 text-xs text-cream/70">
+                      {itemCount === 0
+                        ? "Toque em Adicionar nos produtos"
+                        : `${itemCount} item(ns) · total ao vivo`}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="rounded-full border border-white/20 px-3 py-1 text-xs font-bold uppercase text-cream/80"
+                    className="rounded-full border border-white/20 px-3 py-1 text-[10px] font-bold uppercase text-cream/80 hover:border-gold hover:text-gold"
                   >
                     Fechar
                   </button>
                 </div>
-                <p className="mt-1 text-sm text-cream/70">
-                  {itemCount === 0
-                    ? "Adicione itens do cardápio — o total sobe na hora."
-                    : `${itemCount} item(ns) · ${formatPrice(subtotal)}`}
-                </p>
               </div>
 
-              <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+              {/* Lista de produtos */}
+              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
                 {items.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed border-gold/30 bg-ink-soft p-6 text-center text-sm text-muted">
-                    Carrinho vazio. Escolha um dog, pastel ou bebida e toque em{" "}
-                    <strong className="text-gold">Adicionar</strong>.
-                  </p>
+                  <div className="rounded-2xl border border-dashed border-gold/30 bg-ink-soft p-5 text-center">
+                    <p className="font-display text-xl text-gold">Vazio por enquanto</p>
+                    <p className="mt-2 text-sm text-muted">
+                      Use <strong className="text-cream">Adicionar</strong> no cardápio.
+                      Esta janela abre sozinha.
+                    </p>
+                  </div>
                 ) : (
                   <ul className="space-y-3">
                     {items.map((item) => (
                       <li
                         key={item.id}
-                        className={`flex gap-3 rounded-2xl border p-3 transition ${
+                        className={`rounded-2xl border p-3 transition ${
                           lastAddedId === item.id
-                            ? "border-gold bg-gold/10"
+                            ? "border-gold bg-gold/10 shadow-[0_0_24px_rgba(255,212,0,0.2)]"
                             : "border-white/10 bg-ink-elevated"
                         }`}
                       >
-                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-ink-soft">
-                          <Image
-                            src={item.image_url || "/placeholders/product.svg"}
-                            alt=""
-                            fill
-                            className="object-cover"
-                            sizes="64px"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="font-display text-lg leading-tight text-gold">
-                              {item.name}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => removeItem(item.id)}
-                              className="text-[10px] font-bold uppercase text-muted hover:text-ketchup"
-                            >
-                              Remover
-                            </button>
+                        <div className="flex gap-3">
+                          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-ink-soft">
+                            <Image
+                              src={item.image_url || "/placeholders/product.svg"}
+                              alt=""
+                              fill
+                              className="object-cover"
+                              sizes="56px"
+                            />
                           </div>
-                          <p className="text-xs text-muted">
-                            {formatPrice(item.price)} un.
-                          </p>
-                          <div className="mt-2 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-display text-base leading-tight text-gold">
+                                {item.name}
+                              </p>
                               <button
                                 type="button"
-                                aria-label="Diminuir"
-                                onClick={() => setQty(item.id, item.qty - 1)}
-                                className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-lg text-gold"
+                                onClick={() => removeItem(item.id)}
+                                className="text-[10px] font-bold uppercase text-muted hover:text-ketchup"
                               >
-                                −
-                              </button>
-                              <span className="min-w-6 text-center font-display text-xl text-cream">
-                                {item.qty}
-                              </span>
-                              <button
-                                type="button"
-                                aria-label="Aumentar"
-                                onClick={() => setQty(item.id, item.qty + 1)}
-                                className="flex h-8 w-8 items-center justify-center rounded-full bg-ketchup text-lg text-white"
-                              >
-                                +
+                                Tirar
                               </button>
                             </div>
-                            <span className="font-display text-lg text-cream">
-                              {formatPrice(item.price * item.qty)}
-                            </span>
+                            <p className="text-[11px] text-muted">
+                              {formatPrice(item.price)} / un.
+                            </p>
                           </div>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between">
+                          <div className="flex items-center gap-2 rounded-full bg-ink px-1 py-1">
+                            <button
+                              type="button"
+                              aria-label={`Diminuir ${item.name}`}
+                              onClick={() => setQty(item.id, item.qty - 1)}
+                              className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-soft text-lg font-bold text-gold hover:bg-ketchup hover:text-white"
+                            >
+                              −
+                            </button>
+                            <span className="min-w-7 text-center font-display text-xl text-cream">
+                              {item.qty}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Aumentar ${item.name}`}
+                              onClick={() => setQty(item.id, item.qty + 1)}
+                              className="flex h-8 w-8 items-center justify-center rounded-full bg-ketchup text-lg font-bold text-white"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <motion.span
+                            key={`${item.id}-${item.qty}`}
+                            initial={{ scale: 1.12 }}
+                            animate={{ scale: 1 }}
+                            className="font-display text-lg text-cream"
+                          >
+                            {formatPrice(item.price * item.qty)}
+                          </motion.span>
                         </div>
                       </li>
                     ))}
                   </ul>
                 )}
 
-                {/* Entrega x Retirada */}
-                <div>
-                  <p className="admin-label !text-gold">Como prefere receber?</p>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setCheckout({ fulfillment: "delivery" })}
-                      className={`rounded-2xl border px-3 py-3 text-left transition ${
-                        checkout.fulfillment === "delivery"
-                          ? "border-gold bg-gold text-ink"
-                          : "border-white/15 bg-ink-soft text-cream"
-                      }`}
-                    >
-                      <span className="block text-xs font-black uppercase">
+                {items.length > 0 ? (
+                  <div className="space-y-3 border-t border-white/10 pt-4">
+                    <p className="admin-label !text-gold">Entrega ou retirada</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCheckout({ fulfillment: "delivery" })}
+                        className={`rounded-xl border px-3 py-2.5 text-left text-xs font-black uppercase ${
+                          checkout.fulfillment === "delivery"
+                            ? "border-gold bg-gold text-ink"
+                            : "border-white/15 bg-ink-soft text-cream"
+                        }`}
+                      >
                         Entrega
-                      </span>
-                      <span className="text-[11px] opacity-80">
-                        Na sua casa
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCheckout({ fulfillment: "pickup" })}
-                      className={`rounded-2xl border px-3 py-3 text-left transition ${
-                        checkout.fulfillment === "pickup"
-                          ? "border-gold bg-gold text-ink"
-                          : "border-white/15 bg-ink-soft text-cream"
-                      }`}
-                    >
-                      <span className="block text-xs font-black uppercase">
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCheckout({ fulfillment: "pickup" })}
+                        className={`rounded-xl border px-3 py-2.5 text-left text-xs font-black uppercase ${
+                          checkout.fulfillment === "pickup"
+                            ? "border-gold bg-gold text-ink"
+                            : "border-white/15 bg-ink-soft text-cream"
+                        }`}
+                      >
                         Retirada
-                      </span>
-                      <span className="text-[11px] opacity-80">
-                        No balcão
-                      </span>
-                    </button>
-                  </div>
-                  {checkout.fulfillment === "pickup" ? (
-                    <p className="mt-2 text-xs text-muted">
-                      Local: {siteConfig.address.full}
-                    </p>
-                  ) : null}
-                </div>
+                      </button>
+                    </div>
 
-                <div className="grid gap-3">
-                  <div>
-                    <label className="admin-label" htmlFor="order-name">
-                      Seu nome *
-                    </label>
+                    {checkout.fulfillment === "pickup" ? (
+                      <p className="text-[11px] text-muted">
+                        Retirar em: {siteConfig.address.full}
+                      </p>
+                    ) : null}
+
                     <input
-                      id="order-name"
                       className="admin-input"
+                      placeholder="Seu nome *"
                       value={checkout.customerName}
                       onChange={(e) =>
                         setCheckout({ customerName: e.target.value })
                       }
-                      placeholder="Como te chamamos"
                       autoComplete="name"
                     />
-                  </div>
-                  <div>
-                    <label className="admin-label" htmlFor="order-phone">
-                      WhatsApp / telefone *
-                    </label>
                     <input
-                      id="order-phone"
                       className="admin-input"
+                      placeholder="WhatsApp / telefone *"
                       value={checkout.phone}
                       onChange={(e) => setCheckout({ phone: e.target.value })}
-                      placeholder="(83) 9xxxx-xxxx"
                       inputMode="tel"
                       autoComplete="tel"
                     />
-                  </div>
 
-                  {checkout.fulfillment === "delivery" ? (
-                    <>
-                      <div>
-                        <label className="admin-label" htmlFor="order-address">
-                          Endereço de entrega *
-                        </label>
+                    {checkout.fulfillment === "delivery" ? (
+                      <>
                         <textarea
-                          id="order-address"
                           className="admin-input"
                           rows={2}
+                          placeholder="Endereço de entrega * (rua, nº, bairro)"
                           value={checkout.address}
                           onChange={(e) =>
                             setCheckout({ address: e.target.value })
                           }
-                          placeholder="Rua, número, bairro"
                         />
-                      </div>
-                      <div>
-                        <label className="admin-label" htmlFor="order-ref">
-                          Ponto de referência
-                        </label>
                         <input
-                          id="order-ref"
                           className="admin-input"
+                          placeholder="Ponto de referência"
                           value={checkout.reference}
                           onChange={(e) =>
                             setCheckout({ reference: e.target.value })
                           }
-                          placeholder="Ex: portão azul, perto do mercado"
                         />
-                      </div>
-                    </>
-                  ) : null}
+                      </>
+                    ) : null}
 
-                  <div>
-                    <p className="admin-label">Pagamento</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {(
                         [
                           ["pix", "Pix"],
@@ -329,7 +300,7 @@ export function OrderDock() {
                           key={value}
                           type="button"
                           onClick={() => setCheckout({ payment: value })}
-                          className={`rounded-full px-3 py-1.5 text-xs font-bold uppercase ${
+                          className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase ${
                             checkout.payment === value
                               ? "bg-gold text-ink"
                               : "bg-ink-soft text-cream/80"
@@ -339,33 +310,28 @@ export function OrderDock() {
                         </button>
                       ))}
                     </div>
-                  </div>
 
-                  <div>
-                    <label className="admin-label" htmlFor="order-notes">
-                      Observações
-                    </label>
                     <input
-                      id="order-notes"
                       className="admin-input"
+                      placeholder="Observações (opcional)"
                       value={checkout.notes}
                       onChange={(e) => setCheckout({ notes: e.target.value })}
-                      placeholder="Sem cebola, troco pra 50..."
                     />
                   </div>
-                </div>
+                ) : null}
               </div>
 
-              <div className="border-t border-white/10 bg-ink-soft px-5 py-4">
-                <div className="mb-3 flex items-end justify-between">
+              {/* Rodapé: somatória + Pedir no Zap */}
+              <div className="border-t border-gold/25 bg-ink-soft px-4 py-4">
+                <div className="mb-3 flex items-end justify-between gap-3">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                      Total dos produtos
+                      Soma do pedido
                     </p>
                     <motion.p
                       key={subtotal}
-                      initial={{ scale: 1.08, color: "#FFD400" }}
-                      animate={{ scale: 1 }}
+                      initial={{ scale: 1.1, opacity: 0.7 }}
+                      animate={{ scale: 1, opacity: 1 }}
                       className="font-display text-3xl text-gold"
                     >
                       {formatPrice(subtotal)}
@@ -377,17 +343,15 @@ export function OrderDock() {
                       onClick={clear}
                       className="text-[10px] font-bold uppercase text-muted hover:text-ketchup"
                     >
-                      Limpar
+                      Limpar tudo
                     </button>
                   ) : null}
                 </div>
 
                 {!canSend && items.length > 0 ? (
-                  <p className="mb-2 text-xs text-ketchup">
+                  <p className="mb-2 text-[11px] text-ketchup">
                     Preencha nome, telefone
-                    {checkout.fulfillment === "delivery"
-                      ? " e endereço"
-                      : ""}{" "}
+                    {checkout.fulfillment === "delivery" ? " e endereço" : ""}{" "}
                     para enviar.
                   </p>
                 ) : null}
@@ -396,20 +360,20 @@ export function OrderDock() {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={sendOrder}
-                  className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-4 text-sm font-black uppercase tracking-wide text-white transition ${
+                  onClick={onSendClick}
+                  className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-black uppercase tracking-wide transition ${
                     canSend
-                      ? "bg-[#25D366] shadow-[0_12px_30px_rgba(37,211,102,0.4)] hover:brightness-110"
-                      : "pointer-events-none bg-white/15 text-muted"
+                      ? "bg-[#25D366] text-white shadow-[0_12px_28px_rgba(37,211,102,0.45)] hover:brightness-110"
+                      : "pointer-events-none bg-white/10 text-muted"
                   }`}
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
                     <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.44-8.44Z" />
                   </svg>
-                  Enviar pedido no WhatsApp
+                  Pedir no Zap
                 </a>
               </div>
-            </motion.div>
+            </motion.aside>
           </motion.div>
         ) : null}
       </AnimatePresence>

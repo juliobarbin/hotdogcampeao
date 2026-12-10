@@ -76,7 +76,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             animate={pulse ? { scale: [1, 1.08, 1] } : { scale: 1 }}
             className="btn-primary !px-4 !py-2.5 !text-xs"
           >
-            {inCart ? "Mais +1" : "Adicionar"}
+            {inCart ? `Adicionar +1 (${inCart.qty})` : "Adicionar"}
           </motion.button>
         </div>
       </div>
