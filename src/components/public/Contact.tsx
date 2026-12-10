@@ -1,13 +1,13 @@
+import Image from "next/image";
 import { SectionTitle } from "@/components/public/SectionTitle";
 import { formatPhoneDisplay, siteConfig } from "@/lib/site";
 import { buildWhatsAppLink, genericOrderMessage } from "@/lib/whatsapp";
 
 export function Contact() {
   const { lat, lng } = siteConfig.geo;
-  const mapsPlace = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-  const mapsDirections = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  const mapsPlace = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.address.full)}`;
+  const mapsDirections = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(siteConfig.address.full)}`;
   const wazeNavigate = `https://waze.com/ul?ll=${lat}%2C${lng}&navigate=yes`;
-  const staticMap = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=16&size=640x400&maptype=mapnik&markers=${lat},${lng},red-pushpin`;
   const orderHref = buildWhatsAppLink(genericOrderMessage());
 
   return (
@@ -92,15 +92,13 @@ export function Contact() {
             className="group relative block"
             aria-label="Abrir localização no Google Maps"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- OSM staticmap is an external dynamic URL */}
-            <img
-              src={staticMap}
+            <Image
+              src="/map/preview.jpg"
               alt={`Mapa — ${siteConfig.address.full}`}
               width={640}
               height={400}
-              loading="lazy"
-              decoding="async"
               className="h-[240px] w-full object-cover transition duration-300 group-hover:brightness-110 md:h-[320px]"
+              sizes="(max-width: 1024px) 100vw, 560px"
             />
             <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent px-4 py-3 text-xs font-bold uppercase tracking-wide text-cream">
               Toque no mapa para abrir
