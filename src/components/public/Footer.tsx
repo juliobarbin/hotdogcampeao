@@ -1,10 +1,13 @@
+"use client";
+
 import { Logo } from "@/components/public/Logo";
 import { InstagramLink } from "@/components/public/InstagramLink";
+import { useCart } from "@/components/public/cart/CartProvider";
 import { siteConfig } from "@/lib/site";
-import { buildWhatsAppLink, genericOrderMessage } from "@/lib/whatsapp";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const { itemCount, setOpen } = useCart();
 
   return (
     <footer className="border-t border-white/10 bg-ink-soft">
@@ -12,7 +15,7 @@ export function Footer() {
         <div>
           <Logo size="sm" />
           <p className="mt-4 max-w-sm text-sm text-muted">
-            {siteConfig.tagline}. Pedidos organizados pelo WhatsApp.
+            {siteConfig.tagline}. Monte o pedido na tela e envie no WhatsApp.
           </p>
         </div>
 
@@ -25,14 +28,16 @@ export function Footer() {
 
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-gold">Pedido</p>
-          <a
-            href={buildWhatsAppLink(genericOrderMessage())}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => {
+              if (itemCount > 0) setOpen(true);
+              else document.getElementById("cardapio")?.scrollIntoView({ behavior: "smooth" });
+            }}
             className="mt-3 inline-block text-sm font-bold text-cream underline decoration-ketchup underline-offset-4 hover:text-gold"
           >
-            Abrir WhatsApp
-          </a>
+            {itemCount > 0 ? "Revisar meu pedido" : "Montar pedido"}
+          </button>
           <p className="mt-4 text-sm text-muted">
             © {year} {siteConfig.name}. {siteConfig.address.city},{" "}
             {siteConfig.address.state}.

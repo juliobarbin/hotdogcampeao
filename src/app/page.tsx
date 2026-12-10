@@ -6,7 +6,7 @@ import { OrderHow } from "@/components/public/OrderHow";
 import { About } from "@/components/public/About";
 import { Contact } from "@/components/public/Contact";
 import { Footer } from "@/components/public/Footer";
-import { WhatsAppButton } from "@/components/public/WhatsAppButton";
+import { PublicShell } from "@/components/public/cart/PublicShell";
 import { JsonLd } from "@/components/public/JsonLd";
 import { getPublicMenu } from "@/lib/menu";
 
@@ -17,19 +17,20 @@ export default async function HomePage() {
   const menu = await getPublicMenu();
 
   return (
-    <div className="site-atmosphere relative">
-      <JsonLd menu={menu} />
-      <Header />
-      <main>
-        <Hero />
-        <MenuSection menu={menu} />
-        <Testimonials />
-        <OrderHow />
-        <About />
-        <Contact />
-      </main>
-      <Footer />
-      <WhatsAppButton />
-    </div>
+    <PublicShell>
+      <div className="site-atmosphere relative">
+        <JsonLd menu={menu} />
+        <Header />
+        <main>
+          <Hero />
+          <MenuSection menu={menu} />
+          <Testimonials />
+          <OrderHow />
+          <About />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+    </PublicShell>
   );
 }

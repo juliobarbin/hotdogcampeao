@@ -2,24 +2,26 @@
 
 import { motion } from "framer-motion";
 import { SectionTitle } from "@/components/public/SectionTitle";
-import { buildWhatsAppLink, genericOrderMessage } from "@/lib/whatsapp";
+import { useCart } from "@/components/public/cart/CartProvider";
 
 const steps = [
   {
-    title: "Escolha no cardápio",
-    text: "Toque em Pedir no item que quiser. O WhatsApp abre com o pedido já montado.",
+    title: "Adicione e some na hora",
+    text: "Toque em Adicionar nos itens. Quantidade e total sobem ao vivo na barra do pedido.",
   },
   {
-    title: "Complete seus dados",
-    text: "Nome, endereço, referência e forma de pagamento — campos prontos pra você preencher.",
+    title: "Entrega ou retirada",
+    text: "Escolha como receber, preencha nome, telefone e endereço (se for entrega).",
   },
   {
-    title: "Confirme com a gente",
-    text: "Nossa equipe confirma valor da entrega e o tempo. Simples, organizado e sem app.",
+    title: "Manda no WhatsApp",
+    text: "Um toque envia a lista completa, valores e seus dados — prontos pra confirmar.",
   },
 ];
 
 export function OrderHow() {
+  const { itemCount, setOpen } = useCart();
+
   return (
     <section
       id="como-pedir"
@@ -27,7 +29,7 @@ export function OrderHow() {
       aria-labelledby="como-pedir-title"
     >
       <SectionTitle id="como-pedir-title" eyebrow="Pedido profissional">
-        Como pedir no WhatsApp
+        Monte, some e manda no Zap
       </SectionTitle>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -48,16 +50,18 @@ export function OrderHow() {
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <a
-          href={buildWhatsAppLink(genericOrderMessage())}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => {
+            if (itemCount > 0) setOpen(true);
+            else document.getElementById("cardapio")?.scrollIntoView({ behavior: "smooth" });
+          }}
           className="btn-primary"
         >
-          Abrir pedido no WhatsApp
-        </a>
+          {itemCount > 0 ? "Revisar pedido" : "Começar pelo cardápio"}
+        </button>
         <p className="text-sm text-muted">
-          Mensagem padronizada — facilita conferência e entrega.
+          Sem carrinho perdido: o pedido fica salvo neste aparelho.
         </p>
       </div>
     </section>

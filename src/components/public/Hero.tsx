@@ -4,9 +4,16 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/public/Logo";
 import { InstagramLink } from "@/components/public/InstagramLink";
-import { buildWhatsAppLink, genericOrderMessage } from "@/lib/whatsapp";
+import { useCart } from "@/components/public/cart/CartProvider";
 
 export function Hero() {
+  const { itemCount, setOpen } = useCart();
+
+  function goOrder() {
+    if (itemCount > 0) setOpen(true);
+    else document.getElementById("cardapio")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   return (
     <section
       id="topo"
@@ -42,14 +49,9 @@ export function Hero() {
             o WhatsApp já abre com o pedido organizado.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href={buildWhatsAppLink(genericOrderMessage())}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
-            >
-              Pedir no WhatsApp
-            </a>
+            <button type="button" onClick={goOrder} className="btn-primary">
+              {itemCount > 0 ? "Abrir meu pedido" : "Montar pedido"}
+            </button>
             <a href="#cardapio" className="btn-ghost">
               Ver cardápio
             </a>

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Logo } from "@/components/public/Logo";
 import { InstagramLink } from "@/components/public/InstagramLink";
-import { buildWhatsAppLink, genericOrderMessage } from "@/lib/whatsapp";
+import { useCart } from "@/components/public/cart/CartProvider";
+import { formatPrice } from "@/lib/format";
 
 const links = [
   { href: "#cardapio", label: "Cardápio" },
@@ -14,6 +15,15 @@ const links = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const { itemCount, subtotal, setOpen: setCartOpen } = useCart();
+
+  function goOrder() {
+    if (itemCount > 0) setCartOpen(true);
+    else {
+      document.getElementById("cardapio")?.scrollIntoView({ behavior: "smooth" });
+    }
+    setOpen(false);
+  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/85 backdrop-blur-md">
@@ -33,17 +43,28 @@ export function Header() {
             </a>
           ))}
           <InstagramLink compact showLabel={false} />
-          <a
-            href={buildWhatsAppLink(genericOrderMessage())}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={goOrder}
             className="btn-primary !py-2.5 !text-sm"
           >
-            Pedir no WhatsApp
-          </a>
+            {itemCount > 0
+              ? `Pedido · ${formatPrice(subtotal)}`
+              : "Montar pedido"}
+          </button>
         </nav>
 
         <div className="flex items-center gap-2 md:gap-3 lg:hidden">
+          {itemCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-ketchup px-3 text-xs font-black uppercase text-white"
+            >
+              {itemCount}
+              <span className="hidden xs:inline">{formatPrice(subtotal)}</span>
+            </button>
+          ) : null}
           <InstagramLink compact showLabel={false} />
           <button
             type="button"
@@ -86,15 +107,9 @@ export function Header() {
               <InstagramLink className="py-2" />
             </li>
             <li>
-              <a
-                href={buildWhatsAppLink(genericOrderMessage())}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary w-full"
-                onClick={() => setOpen(false)}
-              >
-                Pedir no WhatsApp
-              </a>
+              <button type="button" onClick={goOrder} className="btn-primary w-full">
+                {itemCount > 0 ? "Revisar pedido" : "Montar pedido"}
+              </button>
             </li>
           </ul>
         </nav>

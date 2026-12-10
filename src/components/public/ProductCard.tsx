@@ -1,10 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import type { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
-import { buildWhatsAppLink, orderMessage } from "@/lib/whatsapp";
+import { useCart } from "@/components/public/cart/CartProvider";
 
 type ProductCardProps = {
   product: Product;
@@ -12,9 +13,22 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, index = 0 }: ProductCardProps) {
+  const { addItem, items } = useCart();
+  const [pulse, setPulse] = useState(false);
   const priceLabel = formatPrice(product.price);
-  const href = buildWhatsAppLink(orderMessage(product.name, priceLabel));
   const imageSrc = product.image_url || "/placeholders/product.svg";
+  const inCart = items.find((i) => i.id === product.id);
+
+  function handleAdd() {
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      image_url: product.image_url,
+    });
+    setPulse(true);
+    window.setTimeout(() => setPulse(false), 500);
+  }
 
   return (
     <motion.article
@@ -39,6 +53,11 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
         <div className="absolute left-3 top-3 rounded-full bg-ketchup px-3 py-1 text-xs font-black uppercase tracking-wide text-white shadow">
           {priceLabel}
         </div>
+        {inCart ? (
+          <div className="absolute right-3 top-3 rounded-full bg-gold px-2.5 py-1 text-[10px] font-black uppercase text-ink">
+            {inCart.qty}x no pedido
+          </div>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
@@ -51,14 +70,14 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
           <span className="font-display text-2xl text-gold">{priceLabel}</span>
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
+          <motion.button
+            type="button"
+            onClick={handleAdd}
+            animate={pulse ? { scale: [1, 1.08, 1] } : { scale: 1 }}
             className="btn-primary !px-4 !py-2.5 !text-xs"
           >
-            Pedir no Zap
-          </a>
+            {inCart ? "Mais +1" : "Adicionar"}
+          </motion.button>
         </div>
       </div>
     </motion.article>
