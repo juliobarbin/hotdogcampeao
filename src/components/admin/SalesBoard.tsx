@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import type { DayClosing, Order, Product } from "@/lib/types";
-import { formatPrice } from "@/lib/format";
+import { formatBusinessDate, formatPrice } from "@/lib/format";
 import { summarizeOrders } from "@/lib/sales-utils";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -48,8 +49,10 @@ export function SalesBoard({
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<"success" | "error" | "info">("info");
   const [localProducts, setLocalProducts] = useState(products);
+  const [closeModalOpen, setCloseModalOpen] = useState(false);
   const closed = Boolean(closing);
   const stats = useMemo(() => summarizeOrders(orders), [orders]);
+  const dateLabel = formatBusinessDate(businessDate);
 
   useEffect(() => {
     setLocalProducts(products);
@@ -188,7 +191,9 @@ export function SalesBoard({
                 <span className="block text-[10px] font-bold uppercase opacity-70">
                   Fechado
                 </span>
-                <span className="font-display text-sm">{c.business_date}</span>
+                <span className="font-display text-sm">
+                  {formatBusinessDate(c.business_date)}
+                </span>
               </button>
             ))}
           </div>
@@ -300,21 +305,110 @@ export function SalesBoard({
               type="button"
               disabled={pending || stats.confirmedCount === 0}
               className="btn-primary !text-sm"
-              onClick={() => {
-                if (
-                  confirm(
-                    `Fechar ${businessDate} com ${stats.confirmedCount} venda(s) confirmada(s)?`,
-                  )
-                ) {
-                  run(() => closeBusinessDay(businessDate));
-                }
-              }}
+              onClick={() => setCloseModalOpen(true)}
             >
               Fechar caixa do dia
             </button>
           </div>
         </section>
       )}
+
+      <AnimatePresence>
+        {closeModalOpen ? (
+          <motion.div
+            className="fixed inset-0 z-[80] flex items-end justify-center p-4 sm:items-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button
+              type="button"
+              aria-label="Cancelar fechamento"
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              onClick={() => setCloseModalOpen(false)}
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="close-day-title"
+              initial={{ y: 40, opacity: 0, scale: 0.96 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 24, opacity: 0, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-gold/40 bg-ink shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+            >
+              <div className="relative overflow-hidden border-b border-white/10 px-6 pb-5 pt-6">
+                <div className="absolute inset-0 bg-gradient-to-br from-gold/25 via-ketchup/20 to-ink" />
+                <div className="relative">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-gold">
+                    Fechamento de caixa
+                  </p>
+                  <h2
+                    id="close-day-title"
+                    className="mt-2 font-display text-4xl leading-none text-cream"
+                  >
+                    Fechar o dia?
+                  </h2>
+                  <p className="mt-3 text-sm text-cream/75">
+                    Data{" "}
+                    <strong className="font-display text-xl text-gold">
+                      {dateLabel}
+                    </strong>
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4 px-6 py-5">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-ink-soft px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                      Confirmadas
+                    </p>
+                    <p className="mt-1 font-display text-3xl text-cream">
+                      {stats.confirmedCount}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-gold/80">
+                      Total
+                    </p>
+                    <p className="mt-1 font-display text-2xl text-gold">
+                      {formatPrice(stats.confirmedTotal)}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-xs leading-relaxed text-muted">
+                  Consolida Pix, Dinheiro e Cartão das vendas confirmadas.
+                  Pendentes ficam de fora. Dá pra reabrir depois se precisar
+                  ajustar.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 border-t border-white/10 bg-ink-soft px-6 py-4 sm:flex-row-reverse">
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="btn-primary flex-1 !text-sm"
+                  onClick={() => {
+                    setCloseModalOpen(false);
+                    run(() => closeBusinessDay(businessDate));
+                  }}
+                >
+                  {pending ? "Fechando…" : "Sim, fechar caixa"}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-wide text-cream/80 hover:border-gold hover:text-gold sm:flex-1"
+                  onClick={() => setCloseModalOpen(false)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {/* Grid de vendas */}
       <section>
