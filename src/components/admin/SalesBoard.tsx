@@ -19,6 +19,8 @@ import { Alert } from "@/components/admin/Alert";
 
 type SalesBoardProps = {
   businessDate: string;
+  todayBusinessDate: string;
+  todayPendingSite: number;
   orders: Order[];
   closing: DayClosing | null;
   products: Product[];
@@ -39,6 +41,8 @@ function shiftDate(iso: string, days: number) {
 
 export function SalesBoard({
   businessDate,
+  todayBusinessDate,
+  todayPendingSite,
   orders,
   closing,
   products,
@@ -53,6 +57,8 @@ export function SalesBoard({
   const closed = Boolean(closing);
   const stats = useMemo(() => summarizeOrders(orders), [orders]);
   const dateLabel = formatBusinessDate(businessDate);
+  const todayLabel = formatBusinessDate(todayBusinessDate);
+  const viewingToday = businessDate === todayBusinessDate;
 
   useEffect(() => {
     setLocalProducts(products);
@@ -61,14 +67,27 @@ export function SalesBoard({
   // Pedidos do site (Pedir no Zap) aparecem sozinhos sem F5
   useEffect(() => {
     const supabase = createClient();
+    const onOrderChange = (payload: {
+      new?: Record<string, unknown> | null;
+    }) => {
+      const rowDate =
+        typeof payload.new?.business_date === "string"
+          ? payload.new.business_date
+          : null;
+      // Se o pedido caiu noutro dia (ex.: você está em 11/12 e o Zap gravou em 09/12), vai pra lá
+      if (rowDate && rowDate !== businessDate) {
+        router.push(`/admin/sales?date=${rowDate}`);
+        return;
+      }
+      router.refresh();
+    };
+
     const channel = supabase
       .channel(`admin-orders-${businessDate}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "orders" },
-        () => {
-          router.refresh();
-        },
+        onOrderChange,
       )
       .on(
         "postgres_changes",
@@ -134,11 +153,12 @@ export function SalesBoard({
               Central de vendas
             </p>
             <h1 className="mt-1 font-display text-4xl text-cream md:text-5xl">
-              Caixa do dia
+              Caixa · {dateLabel}
             </h1>
             <p className="mt-2 text-sm text-cream/70">
-              Pedido pelo cardápio (Pedir no Zap) já entra aqui em Pendentes · Site.
-              Balcão é só pra quem pediu só no Zap ou presencial.
+              Pedido pelo cardápio (Pedir no Zap) entra no dia de hoje (
+              {todayLabel}) em Pendentes · Site — não no dia do calendário se
+              você estiver noutro dia.
             </p>
           </div>
           {closed ? (
@@ -173,7 +193,35 @@ export function SalesBoard({
           >
             Próximo →
           </button>
+          {!viewingToday ? (
+            <button
+              type="button"
+              className="rounded-full bg-gold px-3 py-2 text-sm font-black uppercase text-ink"
+              onClick={() => goDate(todayBusinessDate)}
+            >
+              Ir para hoje · {todayLabel}
+            </button>
+          ) : (
+            <span className="rounded-full border border-emerald-400/40 px-3 py-2 text-xs font-bold uppercase text-emerald-300">
+              Hoje · {todayLabel}
+            </span>
+          )}
         </div>
+
+        {!viewingToday && todayPendingSite > 0 ? (
+          <button
+            type="button"
+            onClick={() => goDate(todayBusinessDate)}
+            className="mt-4 w-full rounded-2xl border border-amber-400/40 bg-amber-400/15 px-4 py-3 text-left transition hover:bg-amber-400/25"
+          >
+            <p className="text-sm font-semibold text-amber-100">
+              {todayPendingSite} pedido(s) pendente(s) do site em {todayLabel}
+            </p>
+            <p className="mt-1 text-xs text-amber-100/70">
+              Você está vendo {dateLabel}. Toque aqui para abrir o dia de hoje.
+            </p>
+          </button>
+        ) : null}
 
         {recentClosings.length > 0 ? (
           <div className="mt-4 flex gap-2 overflow-x-auto pb-1">

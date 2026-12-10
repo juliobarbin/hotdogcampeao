@@ -4,6 +4,7 @@ import {
   getOrdersForDate,
   getProductsForToggle,
   getRecentClosings,
+  getTodayPendingSiteCount,
   todayBusinessDate,
 } from "@/lib/sales";
 
@@ -15,21 +16,26 @@ type PageProps = {
 
 export default async function SalesPage({ searchParams }: PageProps) {
   const params = await searchParams;
+  const today = todayBusinessDate();
   const businessDate =
     params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)
       ? params.date
-      : todayBusinessDate();
+      : today;
 
-  const [orders, closing, products, recentClosings] = await Promise.all([
-    getOrdersForDate(businessDate),
-    getDayClosing(businessDate),
-    getProductsForToggle(),
-    getRecentClosings(10),
-  ]);
+  const [orders, closing, products, recentClosings, todayPendingSite] =
+    await Promise.all([
+      getOrdersForDate(businessDate),
+      getDayClosing(businessDate),
+      getProductsForToggle(),
+      getRecentClosings(10),
+      getTodayPendingSiteCount(),
+    ]);
 
   return (
     <SalesBoard
       businessDate={businessDate}
+      todayBusinessDate={today}
+      todayPendingSite={todayPendingSite}
       orders={orders}
       closing={closing}
       products={products}

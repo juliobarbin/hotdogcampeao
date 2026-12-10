@@ -46,6 +46,24 @@ export async function getOrdersForDate(businessDate: string): Promise<Order[]> {
   })) as Order[];
 }
 
+/** Pedidos pendentes do cardápio no dia de hoje (Recife). */
+export async function getTodayPendingSiteCount(): Promise<number> {
+  const supabase = await createClient();
+  const today = todayBusinessDate();
+  const { count, error } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("business_date", today)
+    .eq("status", "pending")
+    .eq("source", "site");
+
+  if (error) {
+    console.error(error.message);
+    return 0;
+  }
+  return count ?? 0;
+}
+
 export async function getDayClosing(
   businessDate: string,
 ): Promise<DayClosing | null> {
