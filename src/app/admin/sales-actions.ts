@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/app/admin/actions";
+import { formatBusinessDate, formatPrice } from "@/lib/format";
 
 function revalidateSales() {
   revalidatePath("/admin");
@@ -173,7 +174,7 @@ export async function closeBusinessDay(
   revalidateSales();
   return {
     ok: true,
-    message: `Dia ${businessDate} fechado · ${list.length} venda(s) · R$ ${total_amount.toFixed(2)}`,
+    message: `Dia ${formatBusinessDate(businessDate)} fechado · ${list.length} venda(s) · ${formatPrice(total_amount)}`,
   };
 }
 
@@ -188,7 +189,10 @@ export async function reopenBusinessDay(businessDate: string): Promise<ActionRes
 
   if (del) return { ok: false, message: del.message };
   revalidateSales();
-  return { ok: true, message: "Dia reaberto para ajustes." };
+  return {
+    ok: true,
+    message: `Dia ${formatBusinessDate(businessDate)} reaberto — pode ajustar vendas e fechar de novo.`,
+  };
 }
 
 export async function registerManualSale(formData: FormData): Promise<ActionResult> {

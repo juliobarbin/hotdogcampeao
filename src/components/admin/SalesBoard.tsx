@@ -283,7 +283,7 @@ export function SalesBoard({
             <div>
               <h2 className="font-display text-3xl text-gold">Fechamento consolidado</h2>
               <p className="mt-1 text-sm text-cream/70">
-                Fechado em{" "}
+                Dia {dateLabel} · fechado em{" "}
                 {new Date(closing.closed_at).toLocaleString("pt-BR")} ·{" "}
                 {closing.order_count} venda(s)
               </p>
@@ -331,14 +331,28 @@ export function SalesBoard({
             </div>
           ) : null}
 
-          <button
-            type="button"
-            disabled={pending}
-            className="btn-ghost mt-6 !text-xs"
-            onClick={() => run(() => reopenBusinessDay(businessDate))}
-          >
-            Reabrir dia (ajuste)
-          </button>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-cream/70">
+              Fechou no momento errado? Reabra o dia, ajuste as vendas e feche de novo.
+              O consolidado antigo é descartado.
+            </p>
+            <button
+              type="button"
+              disabled={pending}
+              className="rounded-full border border-gold/50 bg-ink px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-gold hover:bg-gold hover:text-ink"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    `Reabrir o dia ${dateLabel} para ajustes?\nVocê poderá confirmar/cancelar vendas e fechar o caixa de novo.`,
+                  )
+                ) {
+                  run(() => reopenBusinessDay(businessDate));
+                }
+              }}
+            >
+              Reabrir dia (ajuste)
+            </button>
+          </div>
         </section>
       ) : (
         <section className="rounded-2xl border border-white/10 bg-ink-elevated p-5">
