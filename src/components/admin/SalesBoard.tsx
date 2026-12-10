@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { DayClosing, Order, Product } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import { summarizeOrders } from "@/lib/sales-utils";
+import { createClient } from "@/lib/supabase/client";
 import {
   cancelOrder,
   closeBusinessDay,
@@ -54,6 +55,37 @@ export function SalesBoard({
     setLocalProducts(products);
   }, [products]);
 
+  // Pedidos do site (Pedir no Zap) aparecem sozinhos sem F5
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`admin-orders-${businessDate}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        () => {
+          router.refresh();
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "order_items" },
+        () => {
+          router.refresh();
+        },
+      )
+      .subscribe();
+
+    const poll = window.setInterval(() => {
+      router.refresh();
+    }, 10_000);
+
+    return () => {
+      window.clearInterval(poll);
+      void supabase.removeChannel(channel);
+    };
+  }, [businessDate, router]);
+
   function goDate(next: string) {
     router.push(`/admin/sales?date=${next}`);
   }
@@ -102,7 +134,8 @@ export function SalesBoard({
               Caixa do dia
             </h1>
             <p className="mt-2 text-sm text-cream/70">
-              Confirme pedidos do site, registre balcão e feche o dia com consolidado.
+              Pedido pelo cardápio (Pedir no Zap) já entra aqui em Pendentes · Site.
+              Balcão é só pra quem pediu só no Zap ou presencial.
             </p>
           </div>
           {closed ? (
@@ -285,7 +318,10 @@ export function SalesBoard({
 
       {/* Grid de vendas */}
       <section>
-        <h2 className="mb-3 font-display text-2xl text-gold">Vendas do dia</h2>
+        <h2 className="mb-1 font-display text-2xl text-gold">Vendas do dia</h2>
+        <p className="mb-3 text-sm text-muted">
+          Inclui pedidos do site (marcados · Site). Confirme quando aceitar no Zap.
+        </p>
         <div className="overflow-x-auto rounded-2xl border border-white/10">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-ink-soft text-xs uppercase tracking-wider text-muted">
@@ -385,7 +421,9 @@ export function SalesBoard({
         <section className="rounded-2xl border border-white/10 bg-ink-soft p-5">
           <h2 className="font-display text-2xl text-cream">Registrar venda (balcão)</h2>
           <p className="mt-1 text-sm text-muted">
-            Para pedidos que chegaram só no WhatsApp / presencial.
+            Só pra pedido que <strong className="text-cream">não</strong> passou pelo
+            cardápio digital — Zap direto ou presencial. Quem usou Pedir no Zap já
+            aparece em Vendas do dia.
           </p>
           <form
             className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
